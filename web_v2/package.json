@@ -1,0 +1,21 @@
+{
+  "name": "ideas-lab-web-v2",
+  "private": true,
+  "version": "2.0.0",
+  "description": "IDEAS Lab Reporting front end (React + TypeScript), served by the Pi's Flask API.",
+  "scripts": {
+    "build": "python ../../tools/build_web_v2.py",
+    "watch": "python ../../tools/build_web_v2.py --watch",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}

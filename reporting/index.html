@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>IDEAS Lab Reporting</title>
+<link rel="stylesheet" href="../../kit/tokens.css">
+<link rel="stylesheet" href="../../kit/components.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="k-appbar">
+  <div class="k-wrap">
+    <a class="k-title r-home" href="#/"><img class="r-logo" src="../../../../Branding%20+%20Graphics/IDEAS%20Lab%20Logo/IDEASLab_logo_color_transparent.png" alt="">IDEAS Lab <span class="k-sub">Reporting</span></a>
+    <span id="r-staffbar" class="k-row"></span>
+    <button type="button" class="r-plain r-action r-action--head" id="r-ann-link" hidden aria-label="Announcements"><svg class="r-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="r-ann-text"><span class="r-ann-label">Announcements</span><span class="r-ann-sub"></span><span class="r-ann-short"></span></span></button>
+    <a class="r-plain r-action r-action--head" id="r-profile-link" href="#/profile" hidden><svg class="r-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Your profile and badges</span></a>
+    <a class="k-btn k-btn--secondary k-btn--small" id="r-staff-link" href="#/staff">Staff</a>
+  </div>
+</header>
+<main id="r-main" class="k-wrap" tabindex="-1">
+  <noscript><p class="k-banner k-banner--bad">This app needs JavaScript turned on.</p></noscript>
+  <p class="k-muted" id="r-loading">Starting…</p>
+</main>
+<!-- Classic scripts in a fixed order (opened from disk, browsers block modules and fetch). -->
+<script src="../../kit/kit.js"></script>
+<script src="../../shared/assets.seed.js"></script>
+<script src="config.js"></script>
+<script src="pin.js"></script>
+<script src="storage.js"></script>
+<script src="domain.js"></script>
+<script src="auth.js"></script>
+<script src="backup.js"></script>
+<script src="views-public.js"></script>
+<script src="views-staff.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

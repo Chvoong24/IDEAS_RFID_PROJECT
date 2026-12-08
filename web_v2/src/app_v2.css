@@ -1,0 +1,67 @@
+/* v2 styles: the current app's CSS (so everything looks the same), then what's new in v2. */
+@import "../../../kit/tokens.css";
+@import "../../../kit/components.css";
+@import "../../reporting/app.css";
+
+/* status chips for the new states */
+.k-chip--unknown, .k-chip--present { background: #eef0f3; color: #2b2f36; }
+.k-chip--broken { background: #fde2e4; color: #7a0c16; }
+.k-chip--in_progress { background: #e5efff; color: #1d3f75; }
+.k-chip--wont_fix { background: #eef0f3; color: #4a4f57; }
+.k-chip--out_of_service { background: #fde2e4; color: #7a0c16; }
+
+/* "not counted yet" level square */
+.r-level-sq--unknown { background: #e3e5e8; color: #2b2f36; }
+
+/* stock cards: the count line, flags, material warnings */
+.r-stock-line { font-weight: 600; }
+.r-stock-flags { margin: .25rem .75rem 0; font-size: .85rem; color: #7a3d00; }
+.r-unsafe { margin: .4rem .75rem 0; padding: .25rem .5rem; border-radius: 6px; background: #fde2e4; color: #7a0c16; font-weight: 700; font-size: .85rem; }
+.r-kindchip { cursor: pointer; border: 1px solid #c9ccd1; background: #fff; }
+.r-kindchip--on { background: #2a4a73; color: #fff; border-color: #2a4a73; }
+.r-tc-bar { display: grid; gap: .5rem; margin: .75rem 0 1rem; }
+.r-family .r-home-head h2 { font-size: 1.1rem; }
+.r-attach { text-decoration: underline; }
+
+/* the photo button inside a photo spot */
+.r-photo-btn { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.r-photo-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* pop-ups */
+body.k-noscroll { overflow: hidden; }
+.r-chooser .r-staffbox { border-top: 1px solid #e3e5e8; padding-top: .75rem; margin-top: .75rem; }
+.r-countgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+.r-attrow { display: flex; gap: .75rem; align-items: center; justify-content: space-between; margin: .25rem 0; }
+.r-pieces .k-check, .r-multi .k-check { display: flex; }
+.r-multi-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .1rem .75rem; max-height: 14rem; overflow: auto; padding: .25rem; border: 1px solid #e3e5e8; border-radius: 6px; }
+.r-editor { max-width: 46rem; }
+
+/* sign in */
+.r-signin { max-width: 32rem; }
+.r-gbtn { min-height: 44px; }
+
+/* staff tables */
+.r-rowlink { cursor: pointer; }
+.r-rowlink:hover { background: #f4f6f9; }
+.r-reportfilters, .r-adminbar { align-items: center; margin: .75rem 0; gap: .75rem; flex-wrap: wrap; }
+.r-reportfilters .k-input, .r-adminbar .k-input { max-width: 20rem; }
+.r-facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+.r-facts dt { font-weight: 700; }
+.r-facts dd { margin: 0; }
+.r-prewrap { white-space: pre-wrap; }
+.r-admin .k-tabs { flex-wrap: wrap; }
+.r-admin .k-tab[aria-current="page"] { font-weight: 700; border-bottom: 3px solid #2a4a73; }
+.r-adduser { flex-wrap: wrap; gap: .5rem; }
+.r-initials { max-width: 6rem; }
+.r-addnote { font-size: .85rem; text-decoration: underline; }
+
+/* a short message at the bottom of the screen */
+.r-toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 1000; background: #1f2329; color: #fff;
+  padding: .6rem 1rem; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 90vw; }
+.r-level-sq--unknown .r-level-sq-text { font-size: 1.4rem; transform: none; }
+.r-admin .k-tab, .r-admin .k-tab:visited { text-decoration: none; color: inherit; }
+.r-maintsec { margin: 1rem 0; }
+.r-maintsec h2 { margin-top: 0; }
+.r-maint--overdue td:first-child { border-left: 4px solid #b3121f; }
+.r-staffnav { flex-wrap: wrap; margin-bottom: .5rem; }
+.r-staffnav .k-tab, .r-staffnav .k-tab:visited { text-decoration: none; }

@@ -1,0 +1,3 @@
+node_modules/
+dist/
+src/asset_alias_v2.gen.ts
