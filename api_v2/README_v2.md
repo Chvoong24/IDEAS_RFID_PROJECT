@@ -1,180 +1,110 @@
-# IDEAS Lab Reporting v2 (Raspberry Pi)
+# IDEAS Lab v2: development and operations
 
-The v2 app runs entirely on a Raspberry Pi in the lab:
+Updated December 8, 2026. This README describes the current checkout. The previous README referenced a larger makerspace-suite layout and scripts not present here; those commands are not supported by this checkout.
 
-| Part | What it is | Where |
-|---|---|---|
-| Database | SQLite (one file) | `MS_DATA_DIR/makerspace_v2.db` |
-| API | Python, Flask | `apps/api_v2/` |
-| Front end | React + TypeScript, built with esbuild | `apps/web_v2/` → `apps/web_v2/dist` |
+## Components
 
-The v1 files (Google Apps Script, `apps/reporting/`, `kit/`) are untouched and still work. The v2 files sit beside them with `_v2` in their names.
+- `api_v2/`: Python Flask API with SQLite and local files.
+- `web_v2/`: React/TypeScript frontend, developed and built with Vite.
+- `reporting-google/`: older Google Apps Script implementation, not required for v2 startup.
 
-**SQLite is the source of truth.** The Asset List spreadsheet is imported once (below); after that, items, stations, use-categories, storage locations and MSDS are edited in the app under **Admin**.
+Architecture: `../docs/ARCHITECTURE.md`. Current verification: `../docs/STATE.md`.
 
-## What's in v2
+## Prerequisites
 
-Everything v1 does, on the Pi:
-- **Pages:** home, stations, machines (attachments, the units each machine needs), Tools & Consumables (search, Kind filters, Materials by family with "Not safe for …"), storage locations, MSDS, the lab schedule.
-- **Reporting:** report types that change by Kind, Common Reports, the full incident form, photos, and "Hide my identity".
-  - People who aren't signed in, and the podium, give an ID number or swipe a card.
-  - At most 30 reports an hour per person; incident reports are never refused.
-- **People:** Wesleyan Google sign-in; profiles (made on the first visit and checked again each semester), the same-name check, deleting a profile, the daily welcome pop-up, and a printable badge card.
-- **Badges:** badge pages, My badges, awarding one person or a group, prerequisites, revoking, expiry (months or graduation), renewal reminder emails, and importing past awards.
-- **Workshops:** Calendly sessions on station, machine, badge and profile pages; the staff "Who's coming" list.
-- **Podium:** the card reader, first-time card setup (Wesleyan people confirm by an emailed link; staff approve visitors with the PIN), the staff PIN with a lockout after 5 wrong tries, and a return to the home page after 2 idle minutes.
-- **Staff:** Dashboard, Reports, Items, Maintenance (tick, undo, history, your initials), People, Workshops, Announcements, and Data (CSV exports, backups, imports).
-  - Only an Admin can see who sent an anonymous report, and every look is recorded.
-- **Admin:** edit items, stations, use-categories, locations, MSDS, badges, workshops, maintenance tasks, common reports, courses, semesters and the schedule. Also: people (roles, Trainer For, Maintains), the podium computers and PIN, incident email addresses, and bringing retired things back.
+Python 3.11 or newer is the historical documented baseline; Python 3.12 was used for limited checks. Node must satisfy `^20.19.0 || >=22.12.0` as declared in package.json. Have npm and Python venv/pip available.
 
-**Not built yet** (new, not in v1): the Bits tab with the owner's naming schema, guest access with orientation and waiver, and the staff "Today" page.
+Dependency installation commands below are for the developer to run in an approved environment. They do not authorize future agents to add dependencies without approval.
 
-## 1. Set up the Pi (once)
+## One-time setup
 
-Raspberry Pi OS (64-bit), with Python 3.11 or newer and Node 20 or newer.
+From the repository root:
 
-```bash
-sudo apt update && sudo apt install -y python3-venv nodejs npm
-cd ~/makerspace-suite                  # copy the makerspace-suite folder here
+```sh
+cd "/Users/chris/Desktop/IDEAS Work/IDEAS_RFID_PROJECT"
 python3 -m venv .venv
-.venv/bin/pip install -r apps/api_v2/requirements_v2.txt
-cd apps/web_v2 && npm install && cd ../..
+.venv/bin/python -m pip install -r api_v2/requirements_v2.txt
+cd web_v2
+npm ci
 ```
 
-## 2. Make a Google sign-in client (once)
+The frontend has a lockfile. Python requirements currently use ranges. The repository has no root ignore file covering `.venv`; do not stage virtual environments. Backend `api_v2/data/` and frontend `node_modules/`/`dist/` are already ignored locally by their respective ignore files.
 
-1. Go to https://console.cloud.google.com/ and pick (or make) a project owned by the lab's Wesleyan account.
-2. **APIs & Services → OAuth consent screen**: User type **Internal** (Wesleyan accounts only). App name "IDEAS Lab Reporting".
-3. **Credentials → Create credentials → OAuth client ID → Web application**.
-   - Authorized JavaScript origins: the Pi's address, e.g. `https://ideaslab.example.wesleyan.edu` (must be HTTPS; `http://localhost:8000` also works for testing).
-4. Copy the **Client ID** (ends in `.apps.googleusercontent.com`). It is not a secret, but keep it in the service file, not in the repo.
+## Start development: two terminals
 
-The server checks each sign-in with Google, and only accepts verified `@wesleyan.edu` accounts.
+Terminal 1, repository root:
 
-## 3. Import the Asset List (once)
-
-Download the Asset List as an .xlsx (File → Download → Microsoft Excel) onto the Pi, then:
-
-```bash
-export MS_DATA_DIR=/srv/makerspace                # where the database, photos and MSDS PDFs live
-sudo mkdir -p $MS_DATA_DIR/msds && sudo chown $USER $MS_DATA_DIR -R
-.venv/bin/python tools/import_sheet_v2.py "Asset List.xlsx" --db $MS_DATA_DIR/makerspace_v2.db
+```sh
+cd "/Users/chris/Desktop/IDEAS Work/IDEAS_RFID_PROJECT"
+MS_DATA_DIR="$PWD/api_v2/data/development" MS_DEV_LOGIN=1 MS_PUBLIC_URL=http://127.0.0.1:5173 MS_CALENDLY_TOKEN='' MS_SMTP_USER='' MS_SMTP_PASSWORD='' PYTHONDONTWRITEBYTECODE=1 .venv/bin/python api_v2/server_v2.py
 ```
 
-Copy the MSDS PDFs (LAB OPERATIONS/Safety/MSDS) into `$MS_DATA_DIR/msds/`. An MSDS row whose Link is a PDF file name is served from there.
+This creates an isolated local database and disables Calendly/email for this command. Use development login with a Wesleyan-format email. To exercise owner operations, additionally set `MS_OWNER_EMAIL` to the same development email before starting. Do not use real production data for smoke tests.
 
-Running the import again updates what's there; `--force` replaces the item lists completely (reports, announcements, photos and people are never touched). Delete the downloaded .xlsx afterwards; the Asset List stays private.
+Terminal 2:
 
-## 4. Build the front end
-
-```bash
-MS_LABOPS="/path/to/LAB OPERATIONS" .venv/bin/python tools/build_web_v2.py
+```sh
+cd "/Users/chris/Desktop/IDEAS Work/IDEAS_RFID_PROJECT/web_v2"
+npm run dev
 ```
 
-This copies the station / tool / badge symbols and the logos from `LAB OPERATIONS/Branding + Graphics` into `apps/web_v2/dist/assets`, and bundles the app. Run it again after changing anything in `apps/web_v2/src` or the graphics.
+Open `http://127.0.0.1:5173/`. Vite forwards `/api`, `/photos`, and `/msds` to Flask on port 8000. `npm run watch` is an alias for the same server. Stop each process with Ctrl+C in its terminal. If a port is occupied, identify the existing process rather than killing unrelated work.
 
-## 5. Run it as a service
+React refresh is configured; a successful end-to-end browser edit check remains outstanding. Polling is enabled because native watching missed changes in the agent environment. Flask does not automatically reload Python changes with this command; restart the backend after editing Python.
 
-`/etc/systemd/system/makerspace.service`:
+## Verify and build
 
-```ini
-[Unit]
-Description=IDEAS Lab Reporting v2
-After=network.target
+From `web_v2/`:
 
-[Service]
-User=pi
-WorkingDirectory=/home/pi/makerspace-suite/apps/api_v2
-Environment=MS_DATA_DIR=/srv/makerspace
-Environment=MS_PUBLIC_URL=https://ideaslab.example.wesleyan.edu
-Environment=MS_GOOGLE_CLIENT_ID=PASTE-THE-CLIENT-ID
-Environment=MS_OWNER_EMAIL=PASTE-THE-OWNER-EMAIL
-EnvironmentFile=/etc/makerspace/secrets.env
-ExecStart=/home/pi/makerspace-suite/.venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 'server_v2:create_app()'
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
+```sh
+npm run typecheck
+npm run build
 ```
 
-The secrets go in their own file that only root can read (never in the code folder or Google Drive):
+Build output is `web_v2/dist/`. With Flask running, open `http://127.0.0.1:8000/` to check the built application. Rebuild after frontend changes when testing this production-style path. The development CSP changes are not applied to build output.
 
-```bash
-sudo mkdir -p /etc/makerspace && sudo nano /etc/makerspace/secrets.env
-sudo chmod 600 /etc/makerspace/secrets.env
+There is no configured lint script and no test suite in this checkout. pytest and Playwright are declared dependencies, but formerly documented tests and fixtures are missing. Do not substitute “build passed” for behavioral tests.
+
+## Graphics and styles
+
+Original graphics are pending. Vite's conventional `web_v2/public/assets/` location can hold files referenced as `/assets/...` when supplied. The current `src/asset_alias_v2.ts` map is explicitly empty; populate it when real naming requirements are known. Broken or missing images are expected until then.
+
+`src/styles/reporting.css` was recovered from Git. `tokens.css` and `components.css` are newly authored shared baseline styles. Review their visual/accessibility behavior; they are not exact copies of the original kit.
+
+## Configuration and integrations
+
+See `config_v2.py` for the source of truth. Important environment settings:
+
+| Variable | Purpose |
+| --- | --- |
+| MS_DATA_DIR | Database, photos, secrets; default api_v2/data |
+| MS_DB | Optional database path override |
+| MS_WEB_DIR | Optional built frontend directory override |
+| MS_MSDS_DIR | Safety PDF directory |
+| MS_PUBLIC_URL | Base URL for links in emails |
+| MS_GOOGLE_CLIENT_ID | Google sign-in client ID |
+| MS_ALLOWED_DOMAIN | Allowed sign-in domain; default wesleyan.edu |
+| MS_OWNER_EMAIL | Owner account on sign-in |
+| MS_DEV_LOGIN | Enables unrestricted development sign-in within the configured domain |
+| MS_SMTP_USER / MS_SMTP_PASSWORD | Enable SMTP email |
+| MS_SMTP_HOST / MS_SMTP_PORT | SMTP endpoint |
+| MS_CALENDLY_TOKEN | Enables Calendly integration |
+| MS_BACKUP_DIR | Backup output directory |
+
+Production must leave MS_DEV_LOGIN disabled. Production sessions require HTTPS. Keep credentials outside the repository. Configuring a real Google client, Calendly token, SMTP account, and hardware reader needs separate verification.
+
+## Production direction, not a verified deployment recipe
+
+The earlier README targeted Raspberry Pi OS, Gunicorn, and an HTTPS reverse proxy. Flask can serve the built client and API together. An intended Gunicorn invocation from api_v2 is:
+
+```sh
+../.venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 'server_v2:create_app()'
 ```
 
-```ini
-# /etc/makerspace/secrets.env
-MS_SMTP_USER=the-lab-gmail-address
-MS_SMTP_PASSWORD=the-16-letter-app-password
-MS_CALENDLY_TOKEN=the-calendly-personal-access-token
-```
+This command has not been deployment-tested here. Agree configuration, service ownership, HTTPS, data paths, secrets, backup/restore, and monitoring before deployment. No production deployment has been performed in this session.
 
-- **Gmail app password:** sign in to the lab's Gmail account, turn on 2-Step Verification, then Google Account → Security → App passwords → make one called "IDEAS Lab Pi". Email (incident alerts, badge reminders, card-setup links) stays off until both lines are set.
-- **Calendly token:** Calendly → Integrations → API and webhooks → Personal access token, with the scopes `event_types:read` and `scheduled_events:read`. Leave it out and workshops are simply hidden. Then **Admin → Workshops → Update from Calendly** fills the list; add each workshop's station, machines and badges there.
+## Missing tooling and recovery limitations
 
-```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now makerspace
-```
+The checkout does not contain the previously referenced asset spreadsheet importer, legacy report importer, nightly job, or tests/fixtures. App-level CSV imports and backup code exist; they do not replace all missing tools. Do not claim automatic nightly backups or reminder scheduling is installed.
 
-Put a web server with HTTPS in front of it (Google sign-in and the secure session cookie need HTTPS). With Caddy, `/etc/caddy/Caddyfile`:
-
-```
-ideaslab.example.wesleyan.edu {
-    reverse_proxy 127.0.0.1:8000
-}
-```
-
-Ask Wesleyan ITS for a hostname that points at the Pi; Caddy gets the certificate by itself.
-
-**Never** set `MS_DEV_LOGIN=1` on the Pi: it lets anyone sign in as any address. It is for testing on your own computer only.
-
-## 6. First sign-in
-
-1. Sign in with the Owner account (`MS_OWNER_EMAIL`), and make your profile.
-2. **Admin → Podium**: set the staff PIN (6–12 digits; stored only as a hash), and the incident email addresses.
-3. On the podium computer: sign in as an Admin, **Admin → Podium → Make this browser a podium**, then sign out. Card swipes and the PIN work only there.
-4. **Admin → People**: add lab managers (and, as Owner, Admins); set each one's Trainer For (whose badges they award) and Maintains (their maintenance tasks).
-
-## 7. Bring over v1's records (once, optional)
-
-The private "Makerspace Reports" spreadsheet holds v1's reports, profiles, badge awards, staff, announcements and maintenance log. The owner downloads it (File → Download → Microsoft Excel) onto the Pi, then:
-
-```bash
-.venv/bin/python tools/import_reports_v2.py "Makerspace Reports.xlsx" --db $MS_DATA_DIR/makerspace_v2.db
-rm "Makerspace Reports.xlsx"      # it holds student information
-```
-
-Run it after the Asset List import. It's safe to run twice. Two things don't come across: lab cards (each person swipes once to link theirs again) and report photos (they stay in Google Drive).
-
-## 8. Nightly jobs
-
-A backup, plus badge renewal reminder emails, once a day. `crontab -e` as the app's user:
-
-```
-10 3 * * *  cd /home/pi/makerspace-suite && set -a && . /etc/makerspace/app.env && .venv/bin/python tools/nightly_v2.py
-```
-
-(`/etc/makerspace/app.env` holds the same `MS_*` lines as the service, secrets included; `chmod 600` it too.)
-
-## Backups
-
-Everything is in `MS_DATA_DIR`. The nightly job and **Staff → Data → Back up now** copy the database and photos to `MS_DATA_DIR/backups` (the newest 30 are kept). Copy that folder off the Pi now and then, e.g. to a USB drive. A backup holds student information.
-
-## Developing on your own computer
-
-```bash
-export MS_DATA_DIR=/tmp/ms MS_DEV_LOGIN=1 MS_OWNER_EMAIL=you@wesleyan.edu
-python tools/import_sheet_v2.py tests/fixtures/asset-list-v2.xlsx --db /tmp/ms/makerspace_v2.db   # made-up data
-python tools/build_web_v2.py --watch &         # rebuilds on every change
-python apps/api_v2/server_v2.py                # http://127.0.0.1:8000, "Test sign-in" on the Sign in page
-```
-
-Tests:
-
-```bash
-python -m pytest tests/test_api_v2.py tests/test_people_v2.py -q    # API, importers, people, badges, cards…
-python tools/build_web_v2.py && python -m pytest tests/test_web_v2.py -q   # browser tests (Playwright)
-cd apps/web_v2 && npx tsc --noEmit -p .                # TypeScript check (needs npm install)
-```
+Current backups copy database and photos but not card_secret, session_secret, or MSDS PDFs. Retaining card_secret is essential to recognize existing cards after restoration. A complete recovery procedure is not verified; see ADR-0003.

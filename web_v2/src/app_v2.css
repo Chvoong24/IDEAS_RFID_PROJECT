@@ -1,7 +1,7 @@
 /* v2 styles: the current app's CSS (so everything looks the same), then what's new in v2. */
-@import "../../../kit/tokens.css";
-@import "../../../kit/components.css";
-@import "../../reporting/app.css";
+@import "./styles/tokens.css";
+@import "./styles/components.css";
+@import "./styles/reporting.css";
 
 /* status chips for the new states */
 .k-chip--unknown, .k-chip--present { background: #eef0f3; color: #2b2f36; }

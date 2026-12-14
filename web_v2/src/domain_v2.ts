@@ -1,7 +1,7 @@
 // Business rules for the screens (replaces apps/reporting/domain.js). Pure functions over the State from the API;
 // the server already works out each item's level/line/flags (item.view), so this file mostly groups and orders things.
 import type { Badge, Item, Kind, Note, Report, State, Station, Category, Msds, Workshop, Session, Profile, MaintTask, MaintLog } from './types_v2';
-import { ASSET_ALIAS } from './asset_alias_v2.gen';
+import { ASSET_ALIAS } from './asset_alias_v2';
 
 export const KIND_LABEL: Record<Kind, string> = {
   machine: 'Machine', attachment: 'Attachment', counted: 'Tool', set: 'Set', collection: 'Collection', supply: 'Supply', material: 'Material',
