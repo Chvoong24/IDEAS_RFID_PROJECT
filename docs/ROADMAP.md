@@ -2,6 +2,8 @@
 
 Updated December 8, 2026. This is a proposed sequence, not blanket implementation authorization.
 
+> **December 22, 2026:** current work follows `docs/specs/core-plan.md` (core features, test-first). The milestones below predate it and are kept for reference.
+
 ## Milestone 1: Reproducible local v2 development — in progress
 
 Completed: Vite/React integration, proxy configuration, standard HTML entry, dependency lockfile, explicit empty asset alias map, recovered reporting CSS, newly authored shared styles, passing typecheck/build and limited API smoke checks.

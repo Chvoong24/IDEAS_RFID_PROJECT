@@ -2,11 +2,20 @@
 
 Status: approved design, December 13, 2026. Not implemented. Line references are to the working tree on that date.
 
-> **Revisions in progress (December 13, 2026, plan session).** Chris has decided the following. The rest of this document has not been rewritten yet, so where they disagree, these take precedence:
-> - Sync step 3 does not re-award a badge whose latest award was revoked by anyone other than the sync. The sync marks its own revocations with `updated_by = 'course sync'`.
-> - Retiring a badge never revokes awards. Step 4 revokes a course award only when no listed course maps to the badge, whether or not the badge is retired.
-> - "Mapping changes: applied immediately to every affected profile" is replaced: mappings keep their history by semester, and a course grants the badges it mapped to in the semester the person took it. The details are still open (see `.claude/handoff.md`).
-> - One account per person is a prerequisite (separate spec); the sync assumes a single email per profile.
+> **Superseded in part (December 14, 2026).** Chris replaced automatic course → badge awards with manual workshop grants. The rest of this document has not been rewritten yet; where they disagree, these take precedence:
+> - **No automatic awards.** Courses never award or revoke badges. There is no course → badge mapping, no sync, and no mapping history. The December 13 sync decisions (trainer revocations stick, `'course sync'` marker, mapping history by semester) are void.
+> - **Workshop grant from a roster.** In `AwardBatch`, the admin picks a course; profiles whose `courses_current` contains it fill the emails list. The admin removes absentees, picks the badge, previews, and confirms through the existing `award_batch`. Students missing from the roster (for example, after rollover) are typed in by hand.
+> - **Sections are separate course rows** (for example `ENGR 101-01`); only two or three courses have several sections. Moodle does not carry sections, so imported students start on the base course row.
+> - **Machine changes need no new data.** Retire the old badge and create a new one; retired badges cannot be awarded.
+> - **Workshop QR claim.** The admin clicks "Open QR" for a badge; it stays open for 10 minutes and its code changes every 30 seconds (the current and previous codes are both accepted). A scan shows the badge and grants it. A student who is not signed in keeps the claim in their session for up to 1 hour and receives the badge on sign-in; no profile is required. A held badge is renewed; a missing prerequisite does not block the claim and is not granted. QR images are drawn server-side with `segno` (approved dependency, not yet added).
+> - **Retired courses stay in `courses_taken`.** Only `courses_current` is limited to active courses.
+> - **One course list for everyone (December 14).** Every affiliation uses the same two lists: "now" (`courses_current`, active courses only) and "before" (`courses_taken`, every IDEAS course, active or retired). For faculty these mean taught. No semesters are recorded. The `teaching` field is dropped with no carry-over of existing values, and there is no `courses_taught`. The roster picker leaves out Faculty profiles, so instructors never appear in a course roster.
+> - **Retiring a badge never revokes awards.**
+> - One account per person is no longer a prerequisite for this spec.
+> - **The roster picker is admin only.** It reads all profiles, which `docs/specs/manager-access.md` restricts to admins. Trainers (managers with Trainer For) still grant through `AwardBatch` by typing emails, and can use the workshop QR.
+> - **`first_awarded` is kept.** `profile_values` gains a `stored` parameter so card-setup saves keep `affiliation_status`.
+>
+> Affiliation approval (below) is unchanged. Open items are in `.claude/handoff.md`.
 
 ## Goal
 
