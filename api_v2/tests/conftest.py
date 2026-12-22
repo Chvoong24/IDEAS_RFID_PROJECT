@@ -30,3 +30,4 @@ def client_as(app, conn):
         assert response.status_code == 200
         return client
     return _make
+
